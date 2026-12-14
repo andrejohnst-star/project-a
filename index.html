@@ -1,0 +1,226 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#7928ca">
+<title>PROJECT A 🌈</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff5fc;color:#302044;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+main{max-width:600px;margin:auto;padding:16px 16px 60px}
+header{background:linear-gradient(135deg,#7928ca,#ed399c,#ff8648);color:white;padding:24px;border-radius:26px}
+h1{font-size:36px;margin:8px 0}
+h2{font-size:21px}
+p{line-height:1.5}
+small{opacity:.8}
+.card{background:white;padding:18px;border-radius:22px;margin:14px 0;box-shadow:0 4px 16px #7928ca0d}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tile{padding:16px;border-radius:20px}
+.tile strong{display:block;font-size:28px;margin:8px 0}
+button,input,select{font:inherit}
+button{border:0;border-radius:13px;background:#7928ca;color:white;padding:12px;cursor:pointer}
+input,select{width:100%;padding:12px;border:1px solid #dfd3ed;border-radius:12px;background:#faf7ff;color:#302044;font-size:16px}
+label{display:block;margin:10px 0}
+.days{display:flex;gap:5px}
+.days button{flex:1;padding:10px 2px;background:#efe1ff;color:#7928ca}
+.days .active{background:#7928ca;color:white}
+.exercise{padding:12px 0;border-bottom:1px solid #eee}
+.set{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:8px 0}
+.water{display:flex;flex-wrap:wrap;gap:5px}
+.water button{background:#dff5ff;font-size:22px;padding:7px}
+.full{width:100%;margin-top:12px}
+nav{display:flex;gap:6px;margin:15px 0}
+nav button{flex:1;font-size:13px}
+.hidden{display:none}
+#history p{background:#f8efff;padding:10px;border-radius:12px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>🌴 BUILT BY DISCIPLINE</small>
+<h1>PROJECT A</h1>
+Operation Cruise Body 2027 🚢
+<p>💪 Stronger. Fuller. Fitter.</p>
+</header>
+<div class="grid">
+<div class="tile" style="background:#ffe1ce">✈️ Miami<strong id="miami"></strong>20 February</div>
+<div class="tile" style="background:#e8dcff">🚢 Atlantis<strong id="atlantis"></strong>7 March</div>
+</div>
+<nav>
+<button onclick="page('training')">🏋️ Train</button>
+<button onclick="page('nutrition')">🥗 Fuel</button>
+<button onclick="page('progress')">📈 Progress</button>
+</nav>
+
+<section id="training">
+<div class="card">
+<h2>🔥 Weekly missions</h2>
+<label>Workout date<input type="date" id="date" onchange="loadDate()"></label>
+<div class="days" id="days"></div>
+<h2 id="mission"></h2>
+<div id="exercises"></div>
+</div>
+<div class="card">
+<h2>⏱️ Rest timer</h2>
+<h1 id="clock">00:00</h1>
+<button onclick="timer(60)">60 sec</button>
+<button onclick="timer(120)">2 min</button>
+<button onclick="timer(180)">3 min</button>
+<button onclick="stopTimer()">Stop</button>
+</div>
+</section>
+
+<section id="nutrition" class="hidden">
+<div class="card">
+<h2>🥗 Fuel the growth</h2>
+<div class="grid">
+<div class="tile" style="background:#ffe1ce">🔥 Calories<strong>2500</strong></div>
+<div class="tile" style="background:#e8dcff">💪 Protein<strong>170g</strong></div>
+<div class="tile" style="background:#fff0b9">🍌 Carbs<strong>320g</strong></div>
+<div class="tile" style="background:#e0f5cd">🥑 Fat<strong>60g</strong></div>
+</div>
+<div id="food"></div>
+</div>
+<div class="card">
+<h2>💦 Hydration station</h2>
+<h2 id="litres"></h2>
+<div class="water" id="water"></div>
+<button class="full" onclick="hydrate(0)">Reset water</button>
+</div>
+</section>
+
+<section id="progress" class="hidden">
+<div class="card">
+<h2>📏 Transformation studio</h2>
+<div id="metrics"></div>
+<button class="full" onclick="saveMetrics()">Save measurements 💪</button>
+</div>
+<div class="card">
+<h2>🏆 Training history</h2>
+<div id="history"></div>
+<button class="full" onclick="backup()">Export backup</button>
+<label>Restore backup<input type="file" accept=".json" onchange="restore(this)"></label>
+</div>
+</section>
+</main>
+<script>
+const plan=[
+["🔥 Chest Inferno",["Incline dumbbell press","Flat dumbbell press","Cable fly","Rope triceps extension"]],
+["🦵 Leg Legends",["Hack squat","Leg press","Leg extension","Lying hamstring curl","Standing calf raise"]],
+["🦋 Wings & Guns",["Lat pulldown","Chest-supported row","Cable row","Cable biceps curl","Hammer curl"]],
+["🍑 Operation Bubble Butt",["Hip thrust","Romanian deadlift","Hip abduction","Reverse crunch","Plank"]],
+["💪 Upper Body Explosion",["Shoulder press","Lateral raise","Reverse fly","Dumbbell curl","Rope pushdown","Incline chest press"]],
+["🌴 Chill & Grow",[]],
+["🏆 Sunday Check-in",[]]
+];
+const $=id=>document.getElementById(id);
+const today=()=>{
+const d=new Date();
+return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+};
+let db={};
+try{db=JSON.parse(localStorage.getItem('projectA')||'{}')}catch(e){}
+function save(){
+try{localStorage.setItem('projectA',JSON.stringify(db))}
+catch(e){alert('Storage unavailable. Export a backup.')}
+}
+function record(){
+const date=$('date').value||today();
+return db[date]||(db[date]={sets:[],water:0,food:{},metrics:{}});
+}
+function countdown(id,target){
+const n=Math.round((new Date(target+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000);
+$(id).textContent=n>0?n+' days':n===0?'Today!':'Arrived!';
+}
+countdown('miami','2027-02-20');
+countdown('atlantis','2027-03-07');
+$('date').value=today();
+let day=0;
+function page(name){
+['training','nutrition','progress'].forEach(x=>$(x).classList.toggle('hidden',x!==name));
+if(name==='progress')history();
+}
+function loadDate(){
+day=(new Date($('date').value+'T12:00:00').getDay()+6)%7;
+render();
+}
+function render(){
+$('days').innerHTML=['M','T','W','T','F','S','S'].map((x,i)=>`<button class="${i===day?'active':''}" onclick="day=${i};render()">${x}</button>`).join('');
+$('mission').textContent=plan[day][0];
+$('exercises').innerHTML=plan[day][1].map((x,i)=>`<div class="exercise"><b>${x}</b><small> · 3 working sets</small>${[0,1,2].map(j=>`<div class="set"><input type="number" min="0" step="0.5" placeholder="kg" id="w${i}_${j}"><input type="number" min="0" placeholder="${x==='Plank'?'sec':'reps'}" id="r${i}_${j}"><button onclick="logSet(${i},${j})">Save</button></div>`).join('')}</div>`).join('')||'<p>Rest, recover and grow! 🌴</p>';
+plan[day][1].forEach((x,i)=>{
+for(let j=0;j<3;j++){
+const s=record().sets.find(s=>s.exercise===x&&s.set===j+1);
+if(s){$('w'+i+'_'+j).value=s.kg;$('r'+i+'_'+j).value=s.reps}
+}
+});
+hydrate(record().water||0);
+$('food').innerHTML=['Calories','Protein','Carbs','Fat'].map(x=>`<label>${x}<input type="number" min="0" value="${Number(record().food[x])||''}" onchange="record().food['${x}']=Number(this.value);save()"></label>`).join('');
+$('metrics').innerHTML=['Weight kg','Chest cm','Left arm cm','Right arm cm','Waist cm','Glutes cm','Left thigh cm','Right thigh cm','Sleep hours'].map((x,i)=>`<label>${x}<input type="number" min="0" step="0.1" id="m${i}" value="${Number(record().metrics[x])||''}" data-name="${x}"></label>`).join('');
+}
+function logSet(i,j){
+const w=$('w'+i+'_'+j).value;
+const r=$('r'+i+'_'+j).value;
+if(r===''||Number(r)<=0||Number(w)<0){alert('Enter valid repetitions or seconds.');return}
+const exercise=plan[day][1][i];
+const a=record();
+a.sets=a.sets.filter(s=>!(s.exercise===exercise&&s.set===j+1));
+a.sets.push({exercise,set:j+1,kg:Number(w),reps:Number(r)});
+save();
+alert('Set saved! 💪');
+}
+function hydrate(n){
+record().water=n;
+$('litres').textContent=(n*.25).toFixed(2)+' / 2 L';
+$('water').innerHTML=Array.from({length:8},(_,i)=>`<button onclick="hydrate(${i+1})">${i<n?'💧':'○'}</button>`).join('');
+save();
+}
+function saveMetrics(){
+document.querySelectorAll('#metrics input').forEach(el=>{
+if(el.value!=='')record().metrics[el.dataset.name]=Number(el.value);
+});
+save();history();alert('Progress saved! 🎉');
+}
+function history(){
+const h=$('history');h.replaceChildren();
+Object.keys(db).sort().reverse().forEach(date=>{
+const a=db[date];
+if(!a.sets.length&&!Object.keys(a.metrics).length)return;
+const p=document.createElement('p');
+p.style.whiteSpace='pre-line';
+p.textContent=date+'\n'+a.sets.map(s=>`${s.exercise} · Set ${s.set}: ${s.kg} kg × ${s.reps}`).join('\n')+'\n'+Object.entries(a.metrics).map(([k,v])=>k+': '+v).join('\n');
+h.appendChild(p);
+});
+}
+let tick;
+function stopTimer(){clearInterval(tick)}
+function timer(seconds){
+stopTimer();
+const end=Date.now()+seconds*1000;
+function update(){
+const n=Math.max(0,Math.ceil((end-Date.now())/1000));
+$('clock').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+if(n===0){stopTimer();$('clock').textContent='GO! 🔥'}
+}
+update();tick=setInterval(update,250);
+}
+function backup(){
+const url=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));
+const a=document.createElement('a');a.href=url;a.download='project-a-backup.json';a.click();
+setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+async function restore(input){
+try{
+const data=JSON.parse(await input.files[0].text());
+if(!data||typeof data!=='object'||Array.isArray(data)||!Object.values(data).every(x=>x&&Array.isArray(x.sets)&&x.food&&x.metrics))throw Error();
+if(confirm('Replace current records with this backup?')){db=data;save();render();history()}
+}catch(e){alert('Invalid backup file')}
+}
+loadDate();
+</script>
+</body>
+</html>
